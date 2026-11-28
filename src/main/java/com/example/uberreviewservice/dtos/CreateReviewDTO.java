@@ -6,9 +6,8 @@ import lombok.Setter;
 @Getter
 @Setter
 public class CreateReviewDTO {
-    private final String content;
-    private final Long bookingId;
-
+    private String content;
+    private Long bookingId;
     private double rating;
 
     public CreateReviewDTO(String content, Long bookingId) {

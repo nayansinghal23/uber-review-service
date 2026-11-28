@@ -9,7 +9,7 @@ import java.util.Optional;
 
 @Service
 public class ReviewService implements IReviewService {
-    private final ReviewRepository reviewRepository;;
+    private final ReviewRepository reviewRepository;
 
     public ReviewService(ReviewRepository reviewRepository) {
         this.reviewRepository = reviewRepository;
