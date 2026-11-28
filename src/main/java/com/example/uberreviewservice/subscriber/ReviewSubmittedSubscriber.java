@@ -53,20 +53,16 @@ public class ReviewSubmittedSubscriber {
             throw new IllegalArgumentException("Review event does not match booking");
         }
 
-        Review review = Review.builder()
-                .content(event.content())
-                .rating(event.rating())
-                .booking(booking)
-                .build();
-
-        reviewRepository.save(review);
-
         Driver driver = driverRepository.findById(event.driverId())
                 .orElseThrow(() -> new IllegalArgumentException("Driver not found"));
 
-        Double averageRating =
-                reviewRepository.findAverageRatingByDriverId(event.driverId());
+        reviewRepository.save(Review.builder()
+                .content(event.content())
+                .rating(event.rating())
+                .booking(booking)
+                .build());
 
+        Double averageRating = reviewRepository.findAverageRatingByDriverId(event.driverId());
         driver.setRating(averageRating);
         driverRepository.save(driver);
     }

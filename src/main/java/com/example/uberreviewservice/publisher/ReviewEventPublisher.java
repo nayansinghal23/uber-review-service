@@ -1,5 +1,6 @@
 package com.example.uberreviewservice.publisher;
 
+import com.example.uberentityservice.enums.BookingStatus;
 import com.example.uberentityservice.models.Booking;
 import com.example.uberreviewservice.config.RabbitMQConfig;
 import com.example.uberreviewservice.dtos.CreateReviewDTO;
@@ -10,7 +11,6 @@ import org.springframework.stereotype.Service;
 
 @Service
 public class ReviewEventPublisher {
-
     private final BookingRepository bookingRepository;
     private final RabbitTemplate rabbitTemplate;
 
@@ -25,6 +25,18 @@ public class ReviewEventPublisher {
     public void publishReview(CreateReviewDTO dto) {
         Booking booking = bookingRepository.findById(dto.getBookingId())
                 .orElseThrow(() -> new IllegalArgumentException("Booking not found"));
+
+        if (booking.getDriver() == null) {
+            throw new IllegalArgumentException("Driver not found");
+        }
+
+        if (booking.getPassenger() == null) {
+            throw new IllegalArgumentException("Passenger not found");
+        }
+
+        if (booking.getBookingStatus() != BookingStatus.COMPLETED) {
+            throw new IllegalArgumentException("Booking isn't completed yet.");
+        }
 
         ReviewSubmittedEventDTO event = new ReviewSubmittedEventDTO(
                 booking.getId(),
