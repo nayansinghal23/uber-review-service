@@ -22,6 +22,7 @@ public class ReviewService implements IReviewService {
 
     @Override
     public void createReview(Review review) {
+        if (reviewRepository.existsByBookingId(review.getBooking().getId())) throw new RuntimeException("Review already exists");
         reviewRepository.save(review);
     }
 
