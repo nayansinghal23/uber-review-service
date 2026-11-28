@@ -1,9 +1,9 @@
 package com.example.uberreviewservice.controllers;
 
-import com.example.uberreviewservice.adapters.CreateReviewDtoToReviewAdaptor;
 import com.example.uberreviewservice.dtos.CreateReviewDTO;
 import com.example.uberreviewservice.dtos.ReviewDTO;
 import com.example.uberentityservice.models.Review;
+import com.example.uberreviewservice.publisher.ReviewEventPublisher;
 import com.example.uberreviewservice.services.IReviewService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -17,11 +17,11 @@ import java.util.Optional;
 @RequestMapping("/api/v1/reviews")
 public class ReviewController {
     private final IReviewService reviewService;
-    private final CreateReviewDtoToReviewAdaptor createReviewDtoToReviewAdaptor;
+    private final ReviewEventPublisher reviewEventPublisher;
 
-    public ReviewController(IReviewService reviewService, CreateReviewDtoToReviewAdaptor createReviewDtoToReviewAdaptor) {
+    public ReviewController(IReviewService reviewService, ReviewEventPublisher reviewEventPublisher) {
         this.reviewService = reviewService;
-        this.createReviewDtoToReviewAdaptor = createReviewDtoToReviewAdaptor;
+        this.reviewEventPublisher = reviewEventPublisher;
     }
 
     @GetMapping("")
@@ -46,18 +46,8 @@ public class ReviewController {
     @PostMapping("")
     public ResponseEntity<?> createReview(@RequestBody CreateReviewDTO dto) {
         try {
-            Review review = createReviewDtoToReviewAdaptor.convertDTO(dto);
-            reviewService.createReview(review);
-            ReviewDTO reviewDTO = ReviewDTO
-                    .builder()
-                    .content(review.getContent())
-                    .id(review.getId())
-                    .rating(review.getRating())
-                    .bookingId(review.getBooking().getId())
-                    .createdAt(review.getCreatedAt())
-                    .updatedAt(review.getUpdatedAt())
-                    .build();
-            return ResponseEntity.status(HttpStatus.CREATED).body(reviewDTO);
+            reviewEventPublisher.publishReview(dto);
+            return ResponseEntity.accepted().build();
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(e.getMessage());
         }
